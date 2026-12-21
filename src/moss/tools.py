@@ -1,15 +1,50 @@
 from functools import wraps 
 import os
 from typing import Callable
+import json
+import inspect
+import pathlib
+from contextlib import contextmanager
 
 from moss.helpers import to_camel_case
 from moss.parsers import _update_object_index_from_list, _update_object_index_from_dict
 from moss.moss_types import *
 from dict_prob_policies import DEFAULT_DICT_PROBE_POLICIES
 
+
+def get_func_metadata_file_path(func):
+
+    func_file_parent = pathlib.PurePath(inspect.getfile(func)).parent
+    # the function metadata will be stored in a .mossmedata file that sits 
+    # in the same dir as the function's file. each file in that dir gets its own .mossfilematadata.metadata
+    return
+
+def load_object_index(func: Callable, _metadata_file):
+
+    # test whether metadata exists for file containing function
+
+
+
+
+    # if file exists, open it
+
+    
+
+    return
+
 def monitor(func: Callable):
+    '''
+    Monitors the output of a callable. Parses the output and adds to JSON
+    '''
     @wraps(func)
     def inner(*args, **kwds):
+
+
+        # load metadata for this file. Each file gets its own meta data, stored in a JSON file. 
+        # The metadata contains a list of callables, their signiture, and the data top level data type they return
+
+        # the object index is a list of every dto that has been previouslt parsed. allows moss to skip parsing objects if it has been seen before 
+        object_index = load_object_index(func, _metadata_file)
 
         output = func(*args, **kwds)
 
@@ -52,5 +87,8 @@ def monitor(func: Callable):
 
         else:
             pass
+
+
+        
 
         

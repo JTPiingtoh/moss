@@ -11,13 +11,13 @@ DictValueType: TypeAlias = str
 
 DictFields: TypeAlias = tuple[DictKey, ...]
 
-DictValueTypes: TypeAlias = tuple[DictValueType]
+DictValueTypeTuple: TypeAlias = tuple[DictValueType]
 
 @dataclass
 class DTOContainer:
     dto_name: DTOName
     dto_field_names: DictFields
-    dto_field_types: DictValueTypes
+    dto_field_types: DictValueTypeTuple
 
     @property
     def dto_fields(self):
