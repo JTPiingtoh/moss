@@ -1,9 +1,11 @@
-from moss.tools import monitor
+# from moss.tools import monitor
+from test2 import goo
 
-@monitor
-def test(foo):
-    return 1
 
-@monitor
-def test1(foo):
-    return 1
+#moss.monitor
+def foo():
+    return "hello!"
+
+
+foo()
+goo()
