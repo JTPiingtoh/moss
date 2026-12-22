@@ -1,9 +1,9 @@
-import filemanger from managers
+
+_moss_metadata_file = __name__ + "_metadata"
 
 
 
 #moss.monitor
 def goo():
-    print("goo")
+    return 1
 
-print("end of test2")

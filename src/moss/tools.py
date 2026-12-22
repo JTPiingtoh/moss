@@ -32,61 +32,64 @@ def load_object_index(func: Callable, _metadata_file):
 
     return
 
-def monitor(func: Callable):
-    '''
-    Monitors the output of a callable. Parses the output and adds to JSON
-    '''
-    @wraps(func)
-    def inner(*args, **kwds):
+def monitor_factory(_open_metadata_file):
+    def monitor(func: Callable):
+        '''
+        Monitors the output of a callable. Parses the output and adds to JSON
+        '''
+        @wraps(func)
+        def inner(*args, **kwds):
 
 
-        # load metadata for this file. Each file gets its own meta data, stored in a JSON file. 
-        # The metadata contains a list of callables, their signiture, and the data top level data type they return
+            # load metadata for this file. Each file gets its own meta data, stored in a JSON file. 
+            # The metadata contains a list of callables, their signiture, and the data top level data type they return
 
-        # the object index is a list of every dto that has been previouslt parsed. allows moss to skip parsing objects if it has been seen before 
-        object_index = load_object_index(func, _metadata_file)
+            # the object index is a list of every dto that has been previouslt parsed. allows moss to skip parsing objects if it has been seen before 
+            object_index = load_object_index(func, _metadata_file)
 
-        output = func(*args, **kwds)
+            output = func(*args, **kwds)
 
-        if not isinstance(output, (dict, list)):
-            return type(output)
+            if not isinstance(output, (dict, list)):
+                return type(output)
 
-        function_name = func.__name__
+            function_name = func.__name__
 
-        output_type: str
+            output_type: str
 
-        object_index: ObjectTypeIndex = OrderedDict()
+            object_index: ObjectTypeIndex = OrderedDict()
 
-        settings = Settings(
-            trust_keyvalue_consistency=True,
-            max_recursion_depth=30,
-            force_rewrite=True,
-            trust_list_homogeneity=True,
-            dict_probe_policies=DEFAULT_DICT_PROBE_POLICIES
-        )
-
-        if isinstance(output, list):
-
-            parent_object_name = to_camel_case(function_name) + "_list"
-            object_index, _ = _update_object_index_from_list(
-                output, 
-                object_index, 
-                parent_object_name,
-                settings
-                )
-
-        elif isinstance(output, dict):
-
-            top_level_object_name = to_camel_case(function_name) + "_dto"
-            object_index = _update_object_index_from_dict(
-                output,
-                object_index,
-                top_level_object_name,
-                settings
+            settings = Settings(
+                trust_keyvalue_consistency=True,
+                max_recursion_depth=30,
+                force_rewrite=True,
+                trust_list_homogeneity=True,
+                dict_probe_policies=DEFAULT_DICT_PROBE_POLICIES
             )
 
-        else:
-            pass
+            if isinstance(output, list):
+
+                parent_object_name = to_camel_case(function_name) + "_list"
+                object_index, _ = _update_object_index_from_list(
+                    output, 
+                    object_index, 
+                    parent_object_name,
+                    settings
+                    )
+
+            elif isinstance(output, dict):
+
+                top_level_object_name = to_camel_case(function_name) + "_dto"
+                object_index = _update_object_index_from_dict(
+                    output,
+                    object_index,
+                    top_level_object_name,
+                    settings
+                )
+
+            else:
+                pass
+
+    return monitor
 
 
         
