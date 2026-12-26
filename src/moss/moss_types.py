@@ -3,6 +3,9 @@ from typing import TypeAlias, TypedDict, Any, Callable
 from dataclasses import dataclass
 
 from moss.config import Settings
+# This file should NOT import any other file from moss.
+
+
 
 # The name of a DTO
 DTOName: TypeAlias = str
@@ -23,15 +26,17 @@ class DTOContainer:
     def dto_fields(self):
         return list(zip(self.dto_field_names, self.dto_field_types))
 
-ObjectTypeIndex: TypeAlias = OrderedDict[DictFields, DTOContainer]
+# Inded of object based on their fields. Can be converted to ObjectNameIndex
+ObjectFieldsIndex: TypeAlias = OrderedDict[DictFields, DTOContainer]
+# Inded of object based on their names. Can be converted to objectFieldIndex
+JSONMetadataIndex: TypeAlias = OrderedDict[DTOName, DTOContainer]
 
 DictProbePolicy: TypeAlias = Callable[
-    [object, DictKey, ObjectTypeIndex, Settings],
-    tuple[ObjectTypeIndex, DictValueType | None],
+    [object, DictKey, ObjectFieldsIndex, "Settings"],
+    tuple[ObjectFieldsIndex, DictValueType | None],
 ]
 
 
-_sentinel = object()
 
 
 

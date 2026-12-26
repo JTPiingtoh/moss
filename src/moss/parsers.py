@@ -18,10 +18,10 @@ from moss.config import Settings
 # Policies
 def _update_object_index_from_list(
     list_object: list, 
-    object_index: ObjectTypeIndex, 
+    object_index: ObjectFieldsIndex, 
     parent_object_name: DTOName,
     settings: Settings
-    ) -> tuple[ObjectTypeIndex, DictValueType]:
+    ) -> tuple[ObjectFieldsIndex, DictValueType]:
 
 
     if len(list_object) == 0:
@@ -76,10 +76,10 @@ def _update_object_index_from_list(
 
 def _update_object_index_from_dict(
     dict_object: dict, 
-    object_index: ObjectTypeIndex,
+    object_index: ObjectFieldsIndex,
     object_name: DTOName,
     settings: Settings
-    ) -> ObjectTypeIndex:
+    ) -> ObjectFieldsIndex:
 
     assert(isinstance(dict_object, dict))
 
@@ -120,9 +120,9 @@ def _update_object_index_from_dict(
 def update_object_index( 
     primary_object: Any, 
     object_name: DTOName, 
-    object_index: ObjectTypeIndex,
+    object_index: ObjectFieldsIndex,
     settings: Settings
-    ) -> ObjectTypeIndex:
+    ) -> ObjectFieldsIndex:
     
     if isinstance(primary_object, dict):
         object_index = _update_object_index_from_dict(primary_object, object_index, object_name, settings)

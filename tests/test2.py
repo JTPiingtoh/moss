@@ -1,9 +1,12 @@
+import pathlib
 
-_moss_metadata_file = __name__ + "_metadata"
+from moss.tools import monitor_factory
 
 
+_moss_metadata_file = open(pathlib.Path(__file__).parent.resolve() / ".mossmetadata.json", "w+")
 
-#moss.monitor
+
+@monitor_factory(_moss_metadata_file)
 def goo():
     return 1
 

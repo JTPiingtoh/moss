@@ -1,10 +1,4 @@
-from collections import OrderedDict
-from typing import TypeAlias, TypedDict, Any, Callable
-from dataclasses import dataclass
-from enum import Enum
-
 from moss.moss_types import *
-
 
 @dataclass
 class Settings:
@@ -15,7 +9,7 @@ class Settings:
     max_recursion_depth: int 
     force_rewrite: bool 
     trust_list_homogeneity: bool
-    dict_probe_policies: list[DictProbePolicy] 
+    dict_probe_policies: list["DictProbePolicy"] 
 
     @property
     def raise_keyvalue_inconsistency(self):
@@ -26,5 +20,3 @@ class Settings:
         if self.trust_keyvalue_consistency == True:
             raise AttributeError("Cannot raise inconsistency warning if consitency is trusted")
         self._raise_keyvalue_inconsistency: bool = value
-
-

@@ -1,3 +1,5 @@
+import json
+
 from moss.moss_types import *
 
 
@@ -16,7 +18,7 @@ def sorted_dict_keys(d: dict) -> tuple[DictKey, ...]:
     return tuple(sorted(keys))
     
 
-def retrieve_dto_name_from_dto_index_on_keys(dict_object: dict, object_index: ObjectTypeIndex) -> DTOName | None:
+def retrieve_dto_name_from_dto_index_on_keys(dict_object: dict, object_index: ObjectFieldsIndex) -> DTOName | None:
 
     keys = sorted_dict_keys(dict_object)
 
@@ -30,17 +32,45 @@ def retrieve_dto_name_from_dto_index_on_keys(dict_object: dict, object_index: Ob
     return retrieved_name
 
  
-def convert_index_to_list(index: ObjectTypeIndex) -> list[DTOContainer]:
-    return [cont for cont in index.values()]
-
+def convert_json_metadata_to_fields_index(name_index: JSONMetadataIndex) -> ObjectFieldsIndex:
+    '''
+    Convert a dict loaded from a json metadata file into a fields index.
+    '''
+    fields_index: ObjectFieldsIndex = OrderedDict()
     
-def convert_list_to_index(containers: list[DTOContainer]) -> ObjectTypeIndex:
-    index: ObjectTypeIndex = OrderedDict()
+    for dto_container in name_index.values():
+        fields_index[dto_container.dto_field_names] = dto_container
 
-    for container in containers:
-        index[container.dto_field_names] = container
+    return fields_index
 
-    return index
+
+def convert_fields_index_to_json_metadata(fields_index: ObjectFieldsIndex) -> JSONMetadataIndex:
+    '''
+    Convert the objcet fields index into index based on object names. This is so the index can be jsonified.
+    '''
+
+    json_metadata_index: JSONMetadataIndex = OrderedDict()
+        
+    for dto_container in fields_index.values():
+        json_metadata_index[dto_container.dto_name] = dto_container
+
+    return json_metadata_index
+
+
+def read_object_index(_metadata_file):
+
+    try:
+        json_metadata_index = json.load(_metadata_file)
+        fields_index = convert_json_metadata_to_fields_index(json_metadata_index)
+        return fields_index
+    except json.JSONDecodeError:
+        return OrderedDict()
+
+
+def write_object_index(index: ObjectFieldsIndex, _metadata_file):
+    print("conv" ,convert_fields_index_to_json_metadata(index))
+    json.dump(convert_fields_index_to_json_metadata(index), _metadata_file)
+
 
 
 def render_typing_py(object_list: list[DTOContainer], func_name: str) -> str:

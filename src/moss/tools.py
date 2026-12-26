@@ -6,33 +6,14 @@ import inspect
 import pathlib
 from contextlib import contextmanager
 
-from moss.helpers import to_camel_case
+from moss.helpers import to_camel_case, read_object_index, write_object_index
 from moss.parsers import _update_object_index_from_list, _update_object_index_from_dict
 from moss.moss_types import *
-from dict_prob_policies import DEFAULT_DICT_PROBE_POLICIES
-
-
-def get_func_metadata_file_path(func):
-
-    func_file_parent = pathlib.PurePath(inspect.getfile(func)).parent
-    # the function metadata will be stored in a .mossmedata file that sits 
-    # in the same dir as the function's file. each file in that dir gets its own .mossfilematadata.metadata
-    return
-
-def load_object_index(func: Callable, _metadata_file):
-
-    # test whether metadata exists for file containing function
+from moss.dict_prob_policies import DEFAULT_DICT_PROBE_POLICIES
 
 
 
-
-    # if file exists, open it
-
-    
-
-    return
-
-def monitor_factory(_open_metadata_file):
+def monitor_factory(_metadata_file):
     def monitor(func: Callable):
         '''
         Monitors the output of a callable. Parses the output and adds to JSON
@@ -45,7 +26,7 @@ def monitor_factory(_open_metadata_file):
             # The metadata contains a list of callables, their signiture, and the data top level data type they return
 
             # the object index is a list of every dto that has been previouslt parsed. allows moss to skip parsing objects if it has been seen before 
-            object_index = load_object_index(func, _metadata_file)
+            object_fields_index: ObjectFieldsIndex = read_object_index(_metadata_file)
 
             output = func(*args, **kwds)
 
@@ -53,10 +34,6 @@ def monitor_factory(_open_metadata_file):
                 return type(output)
 
             function_name = func.__name__
-
-            output_type: str
-
-            object_index: ObjectTypeIndex = OrderedDict()
 
             settings = Settings(
                 trust_keyvalue_consistency=True,
@@ -69,9 +46,9 @@ def monitor_factory(_open_metadata_file):
             if isinstance(output, list):
 
                 parent_object_name = to_camel_case(function_name) + "_list"
-                object_index, _ = _update_object_index_from_list(
+                object_fields_index, _ = _update_object_index_from_list(
                     output, 
-                    object_index, 
+                    object_fields_index, 
                     parent_object_name,
                     settings
                     )
@@ -79,9 +56,9 @@ def monitor_factory(_open_metadata_file):
             elif isinstance(output, dict):
 
                 top_level_object_name = to_camel_case(function_name) + "_dto"
-                object_index = _update_object_index_from_dict(
+                object_fields_index = _update_object_index_from_dict(
                     output,
-                    object_index,
+                    object_fields_index,
                     top_level_object_name,
                     settings
                 )
@@ -89,6 +66,11 @@ def monitor_factory(_open_metadata_file):
             else:
                 pass
 
+            print(object_fields_index)
+            write_object_index(object_fields_index, _metadata_file)
+            
+            return output
+        return inner
     return monitor
 
 

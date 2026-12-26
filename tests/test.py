@@ -1,16 +1,12 @@
 from moss.tools import monitor_factory
 import sys
-from importlib import import_module
+import pathlib
 
-from test2 import goo
+from pp import _get_metadata_file
 
+_moss_metadata_file = _get_metadata_file(__file__)
 
-_moss_metadata_file = __name__ + "_metadata"
-
-
-_meta_data_list = []
-
-
+_meta_data_list = [_moss_metadata_file]
 
 for module in sys.modules.values():
     try:
@@ -18,9 +14,12 @@ for module in sys.modules.values():
     except:
         continue
 
-
 @monitor_factory(_moss_metadata_file)
 def foo():
-    return "hello!"
+    return {"a" : 1, "b" : 2}
 
-print(_meta_data_list)
+foo()
+
+for f in _meta_data_list:
+
+    f.close()

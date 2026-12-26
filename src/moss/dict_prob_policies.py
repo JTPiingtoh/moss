@@ -1,4 +1,3 @@
-# trust consistency
 from moss.moss_types import *
 from moss.parsers import _update_object_index_from_dict, _update_object_index_from_list
 from moss.helpers import retrieve_dto_name_from_dto_index_on_keys, to_camel_case
@@ -7,9 +6,9 @@ from moss.helpers import retrieve_dto_name_from_dto_index_on_keys, to_camel_case
 def try_type_retrieval(
     o: object,
     object_name: DictKey,
-    object_index: ObjectTypeIndex,
+    object_index: ObjectFieldsIndex,
     settings: Settings
-) -> tuple[ObjectTypeIndex, DictValueType | None]:
+) -> tuple[ObjectFieldsIndex, DictValueType | None]:
 
     if not isinstance(o, dict):
         return object_index, None
@@ -25,9 +24,9 @@ def try_type_retrieval(
 def try_probe_dict_in_dict(
     o: object,
     object_name: DictKey,
-    object_index: ObjectTypeIndex,
+    object_index: ObjectFieldsIndex,
     settings: Settings
-) -> tuple[ObjectTypeIndex, DictValueType | None]:
+) -> tuple[ObjectFieldsIndex, DictValueType | None]:
 
     if not isinstance(o, dict):
         return object_index, None
@@ -43,9 +42,9 @@ def try_probe_dict_in_dict(
 def try_probe_list_in_dict(
     o: object,
     object_name: DictKey,
-    object_index: ObjectTypeIndex,
+    object_index: ObjectFieldsIndex,
     settings: Settings
-) -> tuple[ObjectTypeIndex, DictValueType | None]:
+) -> tuple[ObjectFieldsIndex, DictValueType | None]:
 
     if not isinstance(o, list):
         return object_index, None
@@ -53,8 +52,6 @@ def try_probe_list_in_dict(
     assert(isinstance(o, list))
 
     return _update_object_index_from_list(o, object_index, object_name, settings)
-
-
 
 
 DEFAULT_DICT_PROBE_POLICIES = [
