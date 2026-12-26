@@ -72,7 +72,6 @@ def write_object_index(index: ObjectFieldsIndex, _metadata_file):
     json.dump(convert_fields_index_to_json_metadata(index), _metadata_file)
 
 
-
 def render_typing_py(object_list: list[DTOContainer], func_name: str) -> str:
 
     typing_py = f"from typing import TypedDict\n\n# Objects for the function {func_name}\n\n"

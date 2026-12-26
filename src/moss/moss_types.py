@@ -16,6 +16,8 @@ DictFields: TypeAlias = tuple[DictKey, ...]
 
 DictValueTypeTuple: TypeAlias = tuple[DictValueType]
 
+
+
 @dataclass
 class DTOContainer:
     dto_name: DTOName
@@ -35,12 +37,3 @@ DictProbePolicy: TypeAlias = Callable[
     [object, DictKey, ObjectFieldsIndex, "Settings"],
     tuple[ObjectFieldsIndex, DictValueType | None],
 ]
-
-
-
-
-
-    
-
-        
-
